@@ -26,6 +26,8 @@ checked 259 original bytes, 68 site bytes, 319 portable bytes
 
 The synthetic mask starts with 256 zero bytes. Its custom run-length codec needs 8 payload bytes plus 60 bytes of framing. A reader without that codec rejects the block. The example registers the decoder, verifies the original and exports a portable stored block with the same 60-byte overhead. See [how to keep a custom method recoverable](docs/guide.md#keep-a-site-method-recoverable). Other inputs can grow.
 
+See [measured gzip and Zstandard sizes for five synthetic inputs](docs/verification.md#when-compression-adds-bytes).
+
 ## Use the library in an application
 
 From the repository root, create `compression-demo` next to `custom-compression`.

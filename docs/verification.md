@@ -43,6 +43,58 @@ Set `RUSTDOCFLAGS=-D warnings` for strict documentation checks. Adapt the binary
 
 The GitHub Actions job runs on public pushes and pull requests targeting `main`. Private pushes and pull requests skip runner allocation. A maintainer can explicitly opt in on a manual dispatch after checking the account's billing and available minutes. A skipped result gives no hosted test evidence. There are no upload, publication or release steps.
 
+## When compression adds bytes
+
+Zstandard reduced 165,055 bytes of repeated text to **89 bytes**. On the pseudorandom input it added 12 bytes, and gzip added 38. Sending the original was smallest in three of the five cases.
+
+These are measured body sizes from the Rust `ccpack` sender. The [test script](../tools/check_standard.py) generates every input. None came from production. Identity sends the input unchanged.
+
+| Case and synthetic input | Identity (bytes) | gzip level 6 (bytes) | Zstandard level 1 (bytes) |
+| --- | ---: | ---: | ---: |
+| 0 · Empty | **0** | 20 | 9 |
+| 1 · `01.000` | **6** | 26 | 15 |
+| 2 · One 55-byte UTF-8 line repeated 3,001 times | 165,055 | 575 | **89** |
+| 3 · Pseudorandom bytes, seed 831 | **120,003** | 120,041 | 120,015 |
+| 4 · One repeated byte (`Z`) | 8,394,406 | 8,182 | **279** |
+
+The counts include each coding's own framing and exclude HTTP headers, transport and storage containers. The comparison measures neither CPU cost nor delivery time. Encoder versions and settings can change the sizes.
+
+The [29 December 2026 verification run](https://github.com/Echo-Scorpion/custom-compression/actions/runs/52580269071/job/162695082261) tested [0.1.0 source at `a388ae1`](https://github.com/Echo-Scorpion/custom-compression/commit/a388ae1b1ff7c5e3523eeb50375fbd4bfb90f3d9) on Ubuntu 24.04 with Rust 1.93.0 and Python 3.14.0. To repeat the check from the repository root with the default target directory, run these commands.
+
+```sh
+cargo fetch --locked
+cargo build --locked --offline --release --workspace --bins --all-features
+python -I -B tools/check_standard.py target/release/ccpack
+```
+
+On Windows use `target/release/ccpack.exe`. Python decodes the Rust output and Rust decodes the Python output. The script checks both against the original bytes.
+
+<details>
+<summary>Recorded output from the “Check independent readers” step</summary>
+
+Each row gives the case and coding, input bytes, Rust body bytes and Python body bytes. The final total counts each input for all three codings in both directions.
+
+```text
+0-identity 0 0 0
+0-gzip 0 20 20
+0-zstd 0 9 13
+1-identity 6 6 6
+1-gzip 6 26 26
+1-zstd 6 15 19
+2-identity 165055 165055 165055
+2-gzip 165055 575 575
+2-zstd 165055 89 90
+3-identity 120003 120003 120003
+3-gzip 120003 120041 120061
+3-zstd 120003 120015 120016
+4-identity 8394406 8394406 8394406
+4-gzip 8394406 8182 8183
+4-zstd 8394406 279 279
+52076820 verified original bytes in both directions, 15 invalid inputs rejected
+```
+
+</details>
+
 ## Local install
 
 Install into a new, empty directory outside the source tree. Pick a different directory if the example name exists. The following installs the default codecs and CLI with gzip exchange. Use the separate recovery binary for supported site methods only in a constrained environment.
