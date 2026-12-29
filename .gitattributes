@@ -1,0 +1,11 @@
+* text=auto eol=lf
+*.md text eol=lf
+*.py text eol=lf
+*.rs text eol=lf
+*.toml text eol=lf
+*.yml text eol=lf
+Cargo.lock text eol=lf
+LICENSE -text
+vectors/** binary
+crates/formats/vectors/** binary
+crates/formats/vectors/samples.csv -text diff

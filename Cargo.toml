@@ -1,0 +1,77 @@
+[workspace]
+members = [".", "crates/formats"]
+default-members = [".", "crates/formats"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.93"
+publish = false
+license = "Apache-2.0"
+authors = ["Echo-Scorpion"]
+repository = "https://github.com/Echo-Scorpion/custom-compression"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[package]
+name = "custom-compression"
+description = "Bounded lossless compression, selective access and independent recovery"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+readme = "README.md"
+keywords = ["compression", "streaming", "deduplication", "zstd", "lz4"]
+categories = ["compression", "encoding"]
+include = [
+    "/Cargo.toml", "/Cargo.lock", "/src/**/*.rs", "/examples/**/*.rs", "/tests/**/*.rs",
+    "/README.md", "/LICENSE", "/NOTICE", "/THIRD_PARTY.md", "/THIRD_PARTY_NOTICES.txt",
+    "/CONTRIBUTING.md", "/SECURITY.md", "/CHANGELOG.md", "/GLOSSARY.md",
+    "/docs/format.md", "/docs/guide.md", "/docs/recovery.md", "/docs/capabilities.md",
+    "/tools/recover.py", "/tools/vectors.py", "/tools/test_recover.py", "/tools/check_recovery.py",
+    "/tools/check_standard.py", "/tools/test_standard.py",
+    "/docs/verification.md", "/vectors/**",
+]
+
+[features]
+default = ["zstd", "lz4", "cdc"]
+cdc = ["dep:fastcdc"]
+zstd = ["dep:zstd"]
+lz4 = ["dep:lz4_flex"]
+train = ["zstd", "zstd/zdict_builder"]
+cli = ["file-store"]
+gzip = ["dep:flate2"]
+file-store = ["dep:tempfile"]
+
+[[bin]]
+name = "ccpack"
+path = "src/bin/ccpack.rs"
+required-features = ["cli"]
+
+[[example]]
+name = "recovery_cases"
+required-features = ["train", "lz4", "file-store"]
+
+[dependencies]
+fastcdc = { version = "5.0.0", optional = true, default-features = false }
+sha2 = "0.10.9"
+crc32fast = "1.5"
+flate2 = { version = "1.1.9", optional = true }
+tempfile = { version = "3.25", optional = true }
+thiserror = "2.0"
+zstd = { version = "0.13.6", default-features = false, optional = true }
+lz4_flex = { version = "0.13.2", default-features = false, features = ["std", "safe-encode", "safe-decode", "checked-decode"], optional = true }
+
+[lints]
+workspace = true
+
+[profile.dev]
+debug = 1
+
+[profile.release]
+debug = 0

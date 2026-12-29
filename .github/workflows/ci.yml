@@ -1,0 +1,69 @@
+name: Rust and recovery checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      allow_private_run:
+        description: Allow hosted compute on a private repository after checking billing
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    # A private push or pull request must not allocate a hosted runner.
+    if: github.event.repository.visibility == 'public' || (github.event_name == 'workflow_dispatch' && inputs.allow_private_run)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      CARGO_BUILD_JOBS: "1"
+      CARGO_INCREMENTAL: "0"
+      RUST_TEST_THREADS: "1"
+      RUSTUP_TOOLCHAIN: "1.93.0"
+      RUSTDOCFLAGS: "-D warnings"
+    steps:
+      - name: Check out the reviewed revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14.0"
+      - name: Prepare the Rust toolchain
+        run: |
+          rustup toolchain install 1.93.0 --profile minimal --component rustfmt --component clippy --no-self-update
+          rustc -Vv
+          cargo fetch --locked
+      - name: Check formatting and lints
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy --locked --offline --workspace --all-targets --all-features -- -D warnings
+      - name: Test feature boundaries and documentation
+        run: |
+          cargo test --locked --offline --workspace --no-default-features
+          cargo test --locked --offline --workspace
+          cargo test --locked --offline --workspace --all-features
+          cargo doc --locked --offline --workspace --all-features --no-deps
+          cargo test --locked --offline -p custom-compression --no-default-features --example site_runs
+      - name: Check independent readers
+        run: |
+          cargo build --locked --offline --release --workspace --bins --all-features
+          python -I -B tools/vectors.py
+          python -I -B -W error tools/test_recover.py
+          python -I -B -W error tools/test_standard.py
+          python -I -B tools/check_recovery.py
+          python -I -B tools/check_standard.py target/release/ccpack
+      - name: Inspect local source packages
+        run: |
+          cargo package --locked --offline -p custom-compression --all-features
+          cargo --config "patch.crates-io.custom-compression.path='.'" package --locked --offline -p compression-formats --all-features
+          python -I -B tools/check_distribution.py --extract "$RUNNER_TEMP/verified-crates"
+          python -I -B tools/check_examples.py --packages "$RUNNER_TEMP/verified-crates"

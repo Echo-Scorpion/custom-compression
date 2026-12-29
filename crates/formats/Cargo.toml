@@ -1,0 +1,47 @@
+[package]
+name = "compression-formats"
+description = "Optional format-specific workers for exact storage and authorized views"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+readme = "README.md"
+keywords = ["compression", "audio", "video", "images", "archives"]
+categories = ["compression", "multimedia"]
+include = [
+    "/Cargo.toml", "/README.md", "/LICENSE", "/NOTICE", "/THIRD_PARTY.md", "/THIRD_PARTY_NOTICES.txt",
+    "/SEARCH.md", "/PLAYBACK.md", "/src/**/*.rs", "/tests/**/*.rs", "/vectors/**",
+]
+
+[features]
+default = ["packages", "zstd"]
+zstd = ["custom-compression/zstd"]
+packages = ["dep:flate2", "dep:crc32fast"]
+images = ["dep:image"]
+jpeg-recovery = ["images", "dep:lepton_jpeg"]
+flac = ["dep:flacenc", "dep:claxon"]
+recovery = ["custom-compression/cli", "custom-compression/lz4", "zstd", "packages", "jpeg-recovery", "flac"]
+
+[dev-dependencies]
+tempfile = "3.25"
+
+[dependencies]
+sha2 = "0.10.9"
+flacenc = { version = "=0.5.1", default-features = false, optional = true }
+claxon = { version = "=0.4.3", optional = true }
+image = { version = "=0.25.10", default-features = false, features = ["jpeg", "png", "webp"], optional = true }
+lepton_jpeg = { version = "=0.5.8", optional = true }
+custom-compression = { version = "=0.1.0", path = "../..", default-features = false }
+crc32fast = { version = "1.5", optional = true }
+flate2 = { version = "1.1.9", optional = true }
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "ccpack-formats"
+path = "src/bin/ccpack-formats.rs"
+required-features = ["recovery"]
