@@ -2,6 +2,8 @@
 
 Start with the [guide](docs/guide.md), [wire definitions](docs/format.md) and [operating boundaries](SECURITY.md). Use an issue to discuss a change that would alter the format, dependency graph or compatibility contract. Keep sensitive reports out of public issues and pull requests.
 
+Follow the [code of conduct](https://github.com/Echo-Scorpion/custom-compression/blob/main/CODE_OF_CONDUCT.md) when discussing designs, reviewing patches and comparing results.
+
 ## Work locally
 
 Use Rust 1.93, rustfmt, Clippy, a native C compiler for the default build and Python 3.14 for the independent reader. Run `cargo fetch --locked` once, then follow the [verification checklist](docs/verification.md). For a focused check, run these commands.
