@@ -10,7 +10,7 @@ A Rust library for lossless compression when readers often need just part of a f
 
 Use Rust 1.93 or newer with a linker. The default Zstandard feature also needs a C compiler. Use the MSVC C++ build tools on Windows or a C toolchain on Linux. For a smaller build, set `default-features = false` to keep stored blocks, transforms, verified reads and extension registration.
 
-Clone the source next to a new application. While the repository is private, this requires read access.
+From a common parent directory, clone the public repository and create `compression-demo` next to `custom-compression`.
 
 ```sh
 git clone https://github.com/Echo-Scorpion/custom-compression.git
@@ -60,6 +60,8 @@ The default features are `zstd`, `lz4` and `cdc`. Optional `train` enables Zstan
 The [delivery policy](docs/guide.md#delivery-policy) compares measurements you supply for equivalent, authorized results. By default, a candidate must be within 10% of the fastest eligible median and within 10% of the fastest eligible p95. Two different methods can set those baselines. It chooses the smallest eligible transfer within the configured limits. There may be no qualifying choice. Measure the actual route, including validation, metadata, acknowledgments and first use.
 
 ## Build and verify
+
+To check a commit, open [Rust and recovery checks on GitHub Actions](https://github.com/Echo-Scorpion/custom-compression/actions/workflows/ci.yml) and select the run with the matching commit SHA.
 
 Run these commands at the repository root. The full independent checks also use Python 3.14 with standard-library Zstandard support.
 
