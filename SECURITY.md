@@ -4,7 +4,7 @@
 
 Only the current development branch is maintained. There is no supported production release or guaranteed response time. Keep an independent original and a tested restore path.
 
-If **Report a vulnerability** is available under the repository's **Security** tab, send a private report there. Otherwise use an established confidential channel to the maintainer. If you have no channel, open a blank issue titled *Request for a private security contact* with no technical details. Do not put suspected security defects, reproductions or sensitive information in public issues, discussions or pull requests.
+[Report a vulnerability privately on GitHub](https://github.com/Echo-Scorpion/custom-compression/security/advisories/new). If the form is unavailable, use an established confidential channel to the maintainer. If you have no channel, open an issue titled *Request for a private security contact* with no technical details. Keep suspected security defects, reproductions and sensitive information out of public issues, discussions and pull requests.
 
 In private, include the commit, platform, features, limits, observed impact and the smallest synthetic example that demonstrates the problem. Exclude secrets, live access material and personal or customer data. Coordinate disclosure with the maintainer. This software has no independent production certification.
 
